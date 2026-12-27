@@ -1,0 +1,22 @@
+name: kingmix-order
+services:
+  order-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ORDER_DB_ROOT_PASSWORD:?Set ORDER_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: orderdb
+      MYSQL_USER: ${ORDER_DB_USERNAME:-orderapp}
+      MYSQL_PASSWORD: ${ORDER_DB_PASSWORD:?Set ORDER_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:3309:3306"
+    volumes:
+      - order_mysql_data:/var/lib/mysql
+      - ./order.sql:/docker-entrypoint-initdb.d/01-order.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -e "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+volumes:
+  order_mysql_data:

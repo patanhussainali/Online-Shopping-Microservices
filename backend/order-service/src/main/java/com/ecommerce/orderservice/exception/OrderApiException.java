@@ -1,0 +1,9 @@
+package com.ecommerce.orderservice.exception;
+
+import org.springframework.http.HttpStatus;
+
+public class OrderApiException extends RuntimeException {
+    private final HttpStatus status;
+    public OrderApiException(HttpStatus status, String message) { super(message); this.status = status; }
+    public HttpStatus status() { return status; }
+}

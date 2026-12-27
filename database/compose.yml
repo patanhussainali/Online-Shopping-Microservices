@@ -1,0 +1,22 @@
+name: kingmix
+services:
+  product-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PRODUCT_DB_ROOT_PASSWORD:?Set PRODUCT_DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: productdb
+      MYSQL_USER: ${PRODUCT_DB_USERNAME:-productapp}
+      MYSQL_PASSWORD: ${PRODUCT_DB_PASSWORD:?Set PRODUCT_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - product_mysql_data_v2:/var/lib/mysql
+      - ./product.sql:/docker-entrypoint-initdb.d/01-product.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -e "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+volumes:
+  product_mysql_data_v2:

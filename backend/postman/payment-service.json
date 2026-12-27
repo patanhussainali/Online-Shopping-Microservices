@@ -1,0 +1,786 @@
+{
+  "info": {
+    "name": "Online Shopping - Payment Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "orderUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create test order – upiOrder",
+      "request": {
+        "method": "POST",
+        "url": "{{orderUrl}}/api/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":{{userId}},\"items\":[{\"productId\":{{productId}},\"quantity\":1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"upiOrder\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay upiOrder with UPI",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{upiOrder}},\"paymentMethod\":\"UPI\",\"simulationOutcome\":\"SUCCESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"SUCCESS\"); });",
+              "  pm.collectionVariables.set(\"paymentId\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create test order – cardOrder",
+      "request": {
+        "method": "POST",
+        "url": "{{orderUrl}}/api/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":{{userId}},\"items\":[{\"productId\":{{productId}},\"quantity\":1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"cardOrder\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay cardOrder with CREDIT_CARD",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{cardOrder}},\"paymentMethod\":\"CREDIT_CARD\",\"simulationOutcome\":\"SUCCESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"SUCCESS\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create test order – debitOrder",
+      "request": {
+        "method": "POST",
+        "url": "{{orderUrl}}/api/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":{{userId}},\"items\":[{\"productId\":{{productId}},\"quantity\":1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"debitOrder\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay debitOrder with DEBIT_CARD",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{debitOrder}},\"paymentMethod\":\"DEBIT_CARD\",\"simulationOutcome\":\"SUCCESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"SUCCESS\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create test order – bankOrder",
+      "request": {
+        "method": "POST",
+        "url": "{{orderUrl}}/api/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":{{userId}},\"items\":[{\"productId\":{{productId}},\"quantity\":1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"bankOrder\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay bankOrder with NET_BANKING",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{bankOrder}},\"paymentMethod\":\"NET_BANKING\",\"simulationOutcome\":\"SUCCESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"SUCCESS\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create test order – failedOrder",
+      "request": {
+        "method": "POST",
+        "url": "{{orderUrl}}/api/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":{{userId}},\"items\":[{\"productId\":{{productId}},\"quantity\":1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"failedOrder\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay failedOrder with UPI",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{failedOrder}},\"paymentMethod\":\"UPI\",\"simulationOutcome\":\"FAILED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"FAILED\"); });",
+              "  pm.collectionVariables.set(\"failedPaymentId\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create test order – cancelledOrder",
+      "request": {
+        "method": "POST",
+        "url": "{{orderUrl}}/api/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":{{userId}},\"items\":[{\"productId\":{{productId}},\"quantity\":1}]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"cancelledOrder\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel test order",
+      "request": {
+        "method": "DELETE",
+        "url": "{{orderUrl}}/api/orders/{{cancelledOrder}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test(\"orderStatus\", function () { pm.expect(pm.response.json().orderStatus).to.eql(\"CANCELLED\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject cancelled order",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{cancelledOrder}},\"paymentMethod\":\"UPI\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{upiOrder}},\"paymentMethod\":\"UPI\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown order",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":9223372036854775807,\"paymentMethod\":\"UPI\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid order ID",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":0,\"paymentMethod\":\"UPI\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid method",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{upiOrder}},\"paymentMethod\":\"UNKNOWN\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject client amount",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":{{upiOrder}},\"paymentMethod\":\"UPI\",\"amount\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List payments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment details",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"SUCCESS\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order payments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments/order/{{upiOrder}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}/status",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"SUCCESS\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject failed payment refund",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments/{{failedPaymentId}}/refund",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refund successful payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}/refund",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) {",
+              "  pm.test(\"paymentStatus\", function () { pm.expect(pm.response.json().paymentStatus).to.eql(\"REFUNDED\"); });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate refund",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}/refund",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

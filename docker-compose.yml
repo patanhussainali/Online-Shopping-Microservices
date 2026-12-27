@@ -1,0 +1,71 @@
+name: kingmix
+
+x-mysql: &mysql
+  image: mysql:8.4
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_ROOT_PASSWORD}\" mysql -uroot -e 'SELECT 1' >/dev/null 2>&1"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+    start_period: 30s
+
+services:
+  product-db:
+    <<: *mysql
+    environment:
+      MYSQL_DATABASE: productdb
+      MYSQL_USER: ${PRODUCT_DB_USERNAME:-${PRODUCT_DB_USER:-productapp}}
+      MYSQL_PASSWORD: ${PRODUCT_DB_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${PRODUCT_DB_ROOT_PASSWORD:?Required}
+    ports: ["127.0.0.1:3307:3306"]
+    volumes:
+      - product-data:/var/lib/mysql
+      - ./database/product.sql:/docker-entrypoint-initdb.d/01-product.sql:ro
+  user-db:
+    <<: *mysql
+    environment:
+      MYSQL_DATABASE: userdb
+      MYSQL_USER: ${USER_DB_USERNAME:-userapp}
+      MYSQL_PASSWORD: ${USER_DB_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${USER_DB_ROOT_PASSWORD:?Required}
+    ports: ["127.0.0.1:3308:3306"]
+    volumes:
+      - user-data:/var/lib/mysql
+      - ./database/user.sql:/docker-entrypoint-initdb.d/01-user.sql:ro
+  order-db:
+    <<: *mysql
+    environment:
+      MYSQL_DATABASE: orderdb
+      MYSQL_USER: ${ORDER_DB_USERNAME:-orderapp}
+      MYSQL_PASSWORD: ${ORDER_DB_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${ORDER_DB_ROOT_PASSWORD:?Required}
+    ports: ["127.0.0.1:3309:3306"]
+    volumes:
+      - order-data:/var/lib/mysql
+      - ./database/order.sql:/docker-entrypoint-initdb.d/01-order.sql:ro
+  payment-db:
+    <<: *mysql
+    environment:
+      MYSQL_DATABASE: paymentdb
+      MYSQL_USER: ${PAYMENT_DB_USERNAME:-paymentapp}
+      MYSQL_PASSWORD: ${PAYMENT_DB_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${PAYMENT_DB_ROOT_PASSWORD:?Required}
+    ports: ["127.0.0.1:3310:3306"]
+    volumes:
+      - payment-data:/var/lib/mysql
+      - ./database/payment.sql:/docker-entrypoint-initdb.d/01-payment.sql:ro
+
+volumes:
+  product-data:
+    external: true
+    name: kingmix_product_mysql_data_v2
+  user-data:
+    external: true
+    name: database_user_mysql_data
+  order-data:
+    external: true
+    name: kingmix-order_order_mysql_data
+  payment-data:
+    external: true
+    name: kingmix-payment_payment_mysql_data

@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "Phase 5 - Discovery smoke tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "eurekaUrl",
+      "value": "http://localhost:8761"
+    }
+  ],
+  "item": [
+    {
+      "name": "Eureka registry",
+      "request": {
+        "method": "GET",
+        "url": "{{eurekaUrl}}/eureka/apps",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Registry responds\", function () { pm.response.to.have.status(200); });",
+              "const apps = pm.response.json().applications.application || [];",
+              "for (const [name, port] of [[\"PRODUCT-SERVICE\",8081],[\"USER-SERVICE\",8082],[\"ORDER-SERVICE\",8083],[\"PAYMENT-SERVICE\",8084]]) {",
+              "  pm.test(name + \" is UP on \" + port, function () {",
+              "    const app = apps.find(a => a.name === name);",
+              "    pm.expect(app).to.exist;",
+              "    const instances = Array.isArray(app.instance) ? app.instance : [app.instance];",
+              "    pm.expect(instances.some(i => i.status === \"UP\" && Number(i.port[\"$\"]) === port)).to.be.true;",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8083/api/orders"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/payments"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

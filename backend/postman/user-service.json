@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "Online Shopping - User Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "secondUserId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Register user (Arun Kumar)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Arun Kumar\",\n  \"email\": \"arun@gmail.com\",\n  \"password\": \"Arun@123\",\n  \"phoneNumber\": \"9876543210\",\n  \"address\": \"Chennai, Tamil Nadu\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201 Created\", function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.test(\"Password is never exposed\", function () { pm.expect(json).to.not.have.property('password'); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('userId', json.id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register second user (Priya Nair)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Priya Nair\",\n  \"email\": \"priya@gmail.com\",\n  \"password\": \"Priya@123\",\n  \"phoneNumber\": \"9123456780\",\n  \"address\": \"Coimbatore, Tamil Nadu\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201 Created\", function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.test(\"Password is never exposed\", function () { pm.expect(json).to.not.have.property('password'); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('secondUserId', json.id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register duplicate email (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Arun Duplicate\",\n  \"email\": \"arun@gmail.com\",\n  \"password\": \"Other@123\",\n  \"phoneNumber\": \"9000011111\",\n  \"address\": \"Salem, Tamil Nadu\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409 Conflict\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register invalid email (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Invalid Email User\",\n  \"email\": \"invalid-email\",\n  \"password\": \"Test@123\",\n  \"phoneNumber\": \"9876543210\",\n  \"address\": \"Chennai, Tamil Nadu\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register missing required fields (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"\",\n  \"email\": \"\",\n  \"password\": \"\",\n  \"phoneNumber\": \"\",\n  \"address\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get all users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"No password returned\", function () { pm.response.json().forEach(u => pm.expect(u).to.not.have.property('password')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get user by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Password is never exposed\", function () { pm.expect(pm.response.json()).to.not.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get non-existing user (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/users/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404 Not Found\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update user",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/users/{{userId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Arun Kumar Updated\",\n  \"email\": \"arun@gmail.com\",\n  \"password\": \"ArunNew@456\",\n  \"phoneNumber\": \"9998887776\",\n  \"address\": \"Madurai, Tamil Nadu\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Password is never exposed\", function () { pm.expect(pm.response.json()).to.not.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete user",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204 No Content\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
