@@ -9,6 +9,8 @@ public record UserResponse(
     String email,
     String phoneNumber,
     String address,
+    String role,
+    boolean active,
     Instant createdAt
 ) {
     public static UserResponse from(User user) {
@@ -18,6 +20,8 @@ public record UserResponse(
             user.getEmail(),
             user.getPhoneNumber(),
             user.getAddress(),
+            user.getRole(),
+            user.isActive(),
             user.getCreatedAt()
         );
     }

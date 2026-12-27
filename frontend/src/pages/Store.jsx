@@ -22,7 +22,7 @@ export function Home() {
       <div className="category-grid">{categories.map((c,i) => { const Icon = icons[i]; return <Link className={'category-tile category-'+i} key={c} to={'/products?category='+c}><span className="category-icon"><Icon size={23}/></span><strong>{c}</strong><ArrowUpRight size={15}/></Link>; })}</div>
     </section>
     <section className="section featured"><div className="section-heading"><div><div className="eyebrow">From the collection</div><h2>Featured products</h2></div><Link className="text-link" to="/products">See all products <ArrowRight size={16}/></Link></div>
-      <Resource resource={products}>{data => data.length ? <div className="product-grid">{data.slice(0,4).map(p => <ProductCard key={p.id} product={p}/>)}</div> : <Empty title="The collection is being prepared" to="/dashboard/products" action="Manage products"/>}</Resource>
+      <Resource resource={products}>{data => data.length ? <div className="product-grid">{data.slice(0,4).map(p => <ProductCard key={p.id} product={p}/>)}</div> : <Empty title="The collection is being prepared" to="/products" action="Refresh collection"/>}</Resource>
     </section>
     <Resource resource={products}>{data => {
       const pick = data.find(p => p.quantity > 0);

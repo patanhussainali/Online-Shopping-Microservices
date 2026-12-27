@@ -15,16 +15,24 @@ import java.time.Duration;
 public class OrderClient {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record OrderView(Long id, Long userId, BigDecimal totalAmount, String orderStatus) {}
+    private static final String INTERNAL_KEY_HEADER = "X-Internal-Service-Key";
     private final WebClient client;
     private final Duration timeout;
+    private final String internalServiceKey;
     public OrderClient(WebClient.Builder builder, @Value("${clients.order-url}") String url,
-                       @Value("${clients.timeout-ms:3000}") int timeoutMs) {
+                       @Value("${clients.timeout-ms:3000}") int timeoutMs,
+                       @Value("${internal.service-key:}") String internalServiceKey) {
         client = builder.clone().baseUrl(url).build();
         timeout = Duration.ofMillis(timeoutMs * 2L);
+        this.internalServiceKey = internalServiceKey == null ? "" : internalServiceKey.trim();
     }
     public OrderView get(Long id) {
         try {
-            var order = client.get().uri("/api/orders/{id}", id).retrieve()
+            var request = client.get().uri("/api/orders/{id}", id);
+            if (!internalServiceKey.isEmpty()) {
+                request = request.header(INTERNAL_KEY_HEADER, internalServiceKey);
+            }
+            var order = request.retrieve()
                 .onStatus(s -> s.value() == 404, r -> Mono.error(
                     new InvalidPaymentException(HttpStatus.NOT_FOUND, "Order not found: " + id)))
                 .onStatus(s -> s.isError(), r -> Mono.error(

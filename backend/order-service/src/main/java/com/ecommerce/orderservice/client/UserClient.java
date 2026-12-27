@@ -12,16 +12,24 @@ import java.time.Duration;
 @Component
 public class UserClient {
     public record User(Long id, String fullName, String email) {}
+    private static final String INTERNAL_KEY_HEADER = "X-Internal-Service-Key";
     private final WebClient client;
     private final Duration timeout;
+    private final String internalServiceKey;
     public UserClient(WebClient.Builder builder, @Value("${clients.user-url}") String url,
-                      @Value("${clients.timeout-ms:3000}") int timeoutMs) {
+                      @Value("${clients.timeout-ms:3000}") int timeoutMs,
+                      @Value("${internal.service-key:}") String internalServiceKey) {
         client = builder.clone().baseUrl(url).build();
         timeout = Duration.ofMillis(timeoutMs * 2L);
+        this.internalServiceKey = internalServiceKey == null ? "" : internalServiceKey.trim();
     }
     public User get(Long id) {
         try {
-            User user = client.get().uri("/api/users/{id}", id).retrieve()
+            var request = client.get().uri("/api/users/{id}", id);
+            if (!internalServiceKey.isEmpty()) {
+                request = request.header(INTERNAL_KEY_HEADER, internalServiceKey);
+            }
+            User user = request.retrieve()
                 .onStatus(s -> s.value() == 404, r -> Mono.error(
                     new OrderApiException(HttpStatus.NOT_FOUND, "User not found: " + id)))
                 .onStatus(s -> s.isError(), r -> Mono.error(

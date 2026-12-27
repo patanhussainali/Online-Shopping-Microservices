@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
     boolean existsByOrderId(Long orderId);
     List<Payment> findByOrderIdOrderByIdDesc(Long orderId);
+    List<Payment> findByUserIdOrderByIdDesc(Long userId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.id = :id")
     Optional<Payment> findForUpdate(@Param("id") Long id);

@@ -8,6 +8,9 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(255) NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
     address VARCHAR(500) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER',
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    token_version INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP(6) NOT NULL,
     CONSTRAINT uk_users_email UNIQUE (email)
 );

@@ -16,11 +16,15 @@ public record UserRequest(
     String email,
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
+    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
+    @Pattern(
+        regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,100}$",
+        message = "Password must include uppercase, lowercase, a number, and a special character"
+    )
     String password,
 
     @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^[0-9+\\-()\\s]{7,20}$", message = "Phone number must be valid (7-20 digits or symbols)")
+    @Pattern(regexp = "^(?=(?:.*\\d){7,})[0-9+\\-()\\s]{7,20}$", message = "Phone number must be valid (7-20 digits or symbols)")
     String phoneNumber,
 
     @NotBlank(message = "Address is required")

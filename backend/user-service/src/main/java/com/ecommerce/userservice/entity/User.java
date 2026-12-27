@@ -43,15 +43,29 @@ public class User {
     @Column(name = "address", nullable = false, length = 500)
     private String address;
 
+    @NotBlank
+    @Size(max = 20)
+    @Column(name = "role", nullable = false, length = 20)
+    private String role = "CUSTOMER";
+
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     public User() {}
 
     @PrePersist
-    void initializeCreatedAt() {
+    void initializeDefaults() {
         if (createdAt == null) {
             createdAt = Instant.now();
+        }
+        if (role == null || role.isBlank()) {
+            role = "CUSTOMER";
         }
     }
 
@@ -71,6 +85,15 @@ public class User {
 
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
+
+    public int getTokenVersion() { return tokenVersion; }
+    public void incrementTokenVersion() { this.tokenVersion++; }
 
     public Instant getCreatedAt() { return createdAt; }
 }

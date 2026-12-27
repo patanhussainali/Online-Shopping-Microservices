@@ -24,10 +24,12 @@ public class PaymentService {
         this.repository = repository; this.orders = orders; this.defaultOutcome = defaultOutcome;
     }
 
-    public PaymentResponse process(PaymentRequest request) {
+    public PaymentResponse process(PaymentRequest request, Long authUserId, boolean isAdmin) {
         if (repository.existsByOrderId(request.orderId()))
             throw new InvalidPaymentException(HttpStatus.CONFLICT, "A payment already exists for this order");
         var order = orders.get(request.orderId());
+        if (!isAdmin && !authUserId.equals(order.userId()))
+            throw new InvalidPaymentException(HttpStatus.FORBIDDEN, "You do not have permission to pay for this order");
         if (!Set.of("PLACED", "CONFIRMED").contains(order.orderStatus()))
             throw new InvalidPaymentException(HttpStatus.CONFLICT, "Order is not eligible for payment: " + order.orderStatus());
         // The unique order_id constraint also resolves simultaneous requests.
@@ -46,6 +48,10 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<PaymentResponse> byOrder(Long orderId) {
         return repository.findByOrderIdOrderByIdDesc(orderId).stream().map(PaymentResponse::from).toList();
+    }
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> byUser(Long userId) {
+        return repository.findByUserIdOrderByIdDesc(userId).stream().map(PaymentResponse::from).toList();
     }
     @Transactional(readOnly = true)
     public PaymentResponse.Status status(Long id) {
