@@ -4,39 +4,9 @@ A full-stack e-commerce application built using **Java 21, Spring Boot Microserv
 
 The project consists of six independent Spring Boot services, four MySQL databases, an API Gateway, Eureka Service Discovery, and a React-based shopping frontend.
 
-## 1. Project Structure
 
-```text
-kingmix/
-│
-├── backend/
-│   ├── discovery-server/
-│   ├── api-gateway/
-│   ├── user-service/
-│   ├── product-service/
-│   ├── order-service/
-│   ├── payment-service/
-│   └── postman/
-│
-├── database/
-│   ├── SQL initialization scripts
-│   └── Docker Compose configuration files
-│
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── README.md
-│
-├── logs/
-├── .env
-├── .env.example
-├── docker-compose.yml
-├── start-all.ps1
-└── README.md
-```
 
-### Main Components
+## 1. Main Components
 
 | Component | Responsibility |
 |---|---|
